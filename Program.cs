@@ -45,6 +45,9 @@ namespace CursorSeam
 
         internal static void RunWindow(MainWindow window, bool startInTray)
         {
+#if STORE_BUILD
+            window.RegisterStoreRestart(startInTray);
+#endif
             if (!startInTray)
             {
                 Application.Run(window);
@@ -118,6 +121,34 @@ namespace CursorSeam
         [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint key);
         [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr window, int id);
         [DllImport("user32.dll")] private static extern bool IsWindowEnabled(IntPtr window);
+
+#if STORE_BUILD
+        private const int QueryEndSession = 0x0011, EndSession = 0x0016;
+        private const uint EndSessionCloseApp = 0x00000001, EndSessionLogoff = 0x80000000;
+        private const uint RestartNoCrash = 1, RestartNoHang = 2, RestartNoReboot = 8;
+        private readonly bool hasPackageIdentity = StartupRegistration.HasPackageIdentity;
+        private bool endingForStoreUpdate;
+
+        [DllImport("kernel32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+        private static extern int RegisterApplicationRestart(string commandLine, uint flags);
+
+        internal void RegisterStoreRestart(bool startInTray)
+        {
+            if (hasPackageIdentity)
+                RegisterApplicationRestart(startInTray ? StartupRegistration.Argument : null,
+                    RestartNoCrash | RestartNoHang | RestartNoReboot);
+        }
+
+        private void EndForStoreUpdate()
+        {
+            if (endingForStoreUpdate) return;
+            endingForStoreUpdate = true;
+            StopRouting();
+            if (!SameLayout(committed, saved)) SaveLayout(false);
+            refresh.Stop();
+            Application.ExitThread();
+        }
+#endif
 
         internal MainWindow(string layoutPath)
         {
@@ -321,7 +352,7 @@ namespace CursorSeam
             refresh.Tick += (sender, e) => { refresh.Stop(); RefreshDisplays(); };
             LoadDisplays(Windows.ReadDisplays());
 #if STORE_BUILD
-            if (StartupRegistration.HasPackageIdentity)
+            if (hasPackageIdentity)
             {
                 startupPreference.Enabled = false;
                 Shown += async (sender, e) =>
@@ -563,7 +594,7 @@ namespace CursorSeam
         private void SetStartupPreference()
         {
 #if STORE_BUILD
-            if (StartupRegistration.HasPackageIdentity)
+            if (hasPackageIdentity)
             {
                 SetPackageStartupPreference();
                 return;
@@ -1002,6 +1033,24 @@ namespace CursorSeam
 
         protected override void WndProc(ref Message m)
         {
+#if STORE_BUILD
+            if (hasPackageIdentity && (m.Msg == QueryEndSession || m.Msg == EndSession) &&
+                (unchecked((uint)m.LParam.ToInt64()) & (EndSessionCloseApp | EndSessionLogoff)) == EndSessionCloseApp)
+            {
+                if (m.Msg == QueryEndSession)
+                {
+                    RegisterStoreRestart(!Visible || WindowState == FormWindowState.Minimized);
+                    m.Result = new IntPtr(1);
+                }
+                else
+                {
+                    // The update can be cancelled after the query. Save only on confirmation.
+                    m.Result = IntPtr.Zero;
+                    if (m.WParam != IntPtr.Zero) EndForStoreUpdate();
+                }
+                return;
+            }
+#endif
             if (m.Msg != 0 && m.Msg == InstanceWindow.RestoreMessage)
             {
                 RestoreWindow();
