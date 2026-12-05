@@ -16,9 +16,9 @@ Download and run `CursorSeam-…-Setup.exe` from the [latest release](https://gi
 2. Select **Calibrate size**, then drag an edge or corner to match the monitor's physical size. Hold Shift while dragging to snap to a neighboring edge.
 3. Select **Save settings**, then move the pointer across a display boundary to check the result.
 
-## What’s new in 1.1.6
+## What’s new in 1.1.7
 
-The Microsoft Store edition now restarts automatically if it was closed by an app update. If it was running in the notification area, it returns there after the update.
+Layouts now reload correctly after monitors are moved far apart or resized to their limits. The settings buttons and layout board fit better in small windows. The Store edition keeps cursor correction paused across app updates.
 
 **About**, in the lower-right corner, shows the running version and links to the publisher’s GitHub and Microsoft Store apps. If the Store app cannot launch, the Store link opens in the default browser.
 

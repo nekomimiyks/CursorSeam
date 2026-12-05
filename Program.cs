@@ -37,7 +37,11 @@ namespace CursorSeam
                     SetProcessDpiAwarenessContext(new IntPtr(-4));
                     Application.EnableVisualStyles();
                     Application.SetCompatibleTextRenderingDefault(false);
-                    using (var window = new MainWindow(Preferences.FilePath)) RunWindow(window, startInTray);
+                    bool startPaused = false;
+#if STORE_BUILD
+                    startPaused = args.Contains(MainWindow.RestartPausedArgument);
+#endif
+                    using (var window = new MainWindow(Preferences.FilePath, startPaused)) RunWindow(window, startInTray);
                 }
                 finally { single.ReleaseMutex(); }
             }
@@ -68,7 +72,7 @@ namespace CursorSeam
     {
         private const uint StopKey = 0x79; // F10
         private const string StopShortcut = "Ctrl + Alt + F10";
-        private const int MinimumWidth = 880, MinimumHeight = 640;
+        private const int MinimumWidth = 880, MinimumHeight = 700;
         private readonly LayoutView view = new LayoutView { Dock = DockStyle.Fill, Margin = new Padding(0) };
         private readonly Label selection = MakeLabel(), status = MakeLabel(), hint = MakeLabel(), correctionState = MakeLabel();
         private readonly LinkLabel about = AboutDialog.MakeLink("AboutApp");
@@ -123,6 +127,7 @@ namespace CursorSeam
         [DllImport("user32.dll")] private static extern bool IsWindowEnabled(IntPtr window);
 
 #if STORE_BUILD
+        internal const string RestartPausedArgument = "--restart-paused";
         private const int QueryEndSession = 0x0011, EndSession = 0x0016;
         private const uint EndSessionCloseApp = 0x00000001, EndSessionLogoff = 0x80000000;
         private const uint RestartNoCrash = 1, RestartNoHang = 2, RestartNoReboot = 8;
@@ -134,9 +139,10 @@ namespace CursorSeam
 
         internal void RegisterStoreRestart(bool startInTray)
         {
-            if (hasPackageIdentity)
-                RegisterApplicationRestart(startInTray ? StartupRegistration.Argument : null,
-                    RestartNoCrash | RestartNoHang | RestartNoReboot);
+            if (!hasPackageIdentity) return;
+            string arguments = startInTray ? StartupRegistration.Argument : "";
+            if (paused) arguments = (arguments + " " + RestartPausedArgument).TrimStart();
+            RegisterApplicationRestart(arguments, RestartNoCrash | RestartNoHang | RestartNoReboot);
         }
 
         private void EndForStoreUpdate()
@@ -150,8 +156,9 @@ namespace CursorSeam
         }
 #endif
 
-        internal MainWindow(string layoutPath)
+        internal MainWindow(string layoutPath, bool startPaused = false)
         {
+            paused = startPaused;
             BoardStyle.RefreshTheme();
             this.layoutPath = layoutPath;
             settingsPath = Path.ChangeExtension(layoutPath, ".settings.xml");
@@ -256,17 +263,23 @@ namespace CursorSeam
             Action fitSettingsRow = () =>
             {
                 int actionWidth = settingsActions.Controls.Cast<Control>().Sum(c => c.PreferredSize.Width + c.Margin.Horizontal);
-                int languageWidth = languageControls.Controls.Cast<Control>().Where(c => c.Visible).Sum(c => c.PreferredSize.Width + c.Margin.Horizontal);
+                // Visible includes the form's visibility, even for the always-present language controls.
+                int languageWidth = languageLabel.PreferredSize.Width + languageLabel.Margin.Horizontal +
+                    languageChoice.PreferredSize.Width + languageChoice.Margin.Horizontal;
+#if !STORE_BUILD
+                if (updateAvailable.Visible) languageWidth += updateAvailable.PreferredSize.Width + updateAvailable.Margin.Horizontal;
+#endif
                 bool fits = settingsRow.ClientSize.Width >= languageWidth + actionWidth + 20;
+                bool wrapActions = settingsRow.ClientSize.Width < actionWidth;
                 int columnWidth = fits ? actionWidth : 0;
-                if (fits == sideBySide && actionsColumn.Width == columnWidth) return;
+                if (fits == sideBySide && actionsColumn.Width == columnWidth && settingsActions.WrapContents == wrapActions) return;
                 sideBySide = fits;
                 settingsRow.SuspendLayout();
                 actionsColumn.Width = columnWidth;
                 settingsRow.SetColumnSpan(settingsActions, fits ? 1 : 2);
                 settingsRow.SetCellPosition(settingsActions, new TableLayoutPanelCellPosition(fits ? 1 : 0, fits ? 0 : 1));
                 settingsRow.SetColumnSpan(languageControls, fits ? 1 : 2);
-                settingsActions.WrapContents = !fits;
+                settingsActions.WrapContents = wrapActions;
                 settingsActions.Anchor = AnchorStyles.Top | (fits ? AnchorStyles.Right : AnchorStyles.Left);
                 settingsRow.ResumeLayout();
             };
@@ -416,6 +429,7 @@ namespace CursorSeam
         {
             if (updateChecksStarted) return;
             updateChecksStarted = true;
+            System.Threading.Tasks.Task.Run(() => UpdateChecker.CleanInstallerCache(Path.GetTempPath()));
             ScheduleUpdateCheck();
         }
 

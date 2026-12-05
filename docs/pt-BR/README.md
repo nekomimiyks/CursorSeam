@@ -16,9 +16,9 @@ Baixe e execute `CursorSeam-…-Setup.exe` da [versão mais recente](https://git
 2. Clique em **Calibrar tamanho** e arraste uma borda ou um canto para ajustar o tamanho físico. Segure Shift ao arrastar para alinhar bordas vizinhas.
 3. Clique em **Salvar configurações** e mova o ponteiro entre os monitores para conferir o resultado.
 
-## Novidades da versão 1.1.6
+## Novidades da versão 1.1.7
 
-A versão da Microsoft Store reinicia automaticamente se for fechada durante uma atualização. Se estava em execução na área de notificação, volta para lá após a atualização.
+A disposição é restaurada ao iniciar mesmo quando os monitores estão muito afastados ou foram redimensionados até o limite. Os botões e o diagrama ficam mais visíveis em janelas pequenas. A edição da Store mantém a correção do cursor pausada após uma atualização.
 
 Em **Sobre o aplicativo**, no canto inferior direito, você pode ver a versão em execução e abrir os aplicativos públicos no GitHub e na Microsoft Store. Se o aplicativo da Microsoft Store não iniciar, a lista será aberta no navegador padrão.
 

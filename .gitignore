@@ -2,7 +2,8 @@
 /bin/
 /obj/
 /store/
-/tests/
+/tests/*
+!/tests/Verification.cs
 /*.exe
 /*.pdb
 /*.resources

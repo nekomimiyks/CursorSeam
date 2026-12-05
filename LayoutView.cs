@@ -306,7 +306,7 @@ namespace CursorSeam
                 bool shift = (ModifierKeys & Keys.Shift) != 0;
                 UpdateDrag(e.Location, shift);
                 if (!shift && !resizeEdges.IsEmpty && dragTarget.Area != originalArea)
-                    dragTarget.Area = Snap(dragTarget, dragTarget.Area, 15 / scale);
+                    dragTarget.Area = DisplayLayout.ConstrainPosition(Snap(dragTarget, dragTarget.Area, 15 / scale));
                 changed = dragTarget.Area != originalArea;
                 dragTarget.Estimated = originalEstimated && (resizeEdges.IsEmpty || !changed);
                 dragging = false;
@@ -346,6 +346,7 @@ namespace CursorSeam
                 area = DisplayLayout.ResizeProportionally(originalArea, resizeEdges, movement, resizeAnchor);
                 if (shift) area = DisplayLayout.SnapResize(originalArea, area, resizeEdges, resizeAnchor, Neighbors(dragTarget), 22 / scale);
             }
+            area = DisplayLayout.ConstrainPosition(area);
             if (wasDragging && dragTarget.Area == area) return;
             bool estimated = originalEstimated && (resizeEdges.IsEmpty || area.Size == originalArea.Size);
             bool stateChanged = !wasDragging || dragTarget.Estimated != estimated;

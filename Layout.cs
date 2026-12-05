@@ -31,6 +31,15 @@ namespace CursorSeam
 
     internal sealed class Layout
     {
+        internal const float MaximumPosition = 30000;
+
+        internal static RectangleF ConstrainPosition(RectangleF area)
+        {
+            area.X = Clamp(area.X, -MaximumPosition, MaximumPosition);
+            area.Y = Clamp(area.Y, -MaximumPosition, MaximumPosition);
+            return area;
+        }
+
         internal readonly List<Display> Displays;
         internal readonly List<Seam> Seams = new List<Seam>();
         internal readonly Rectangle Desktop;
@@ -179,7 +188,7 @@ namespace CursorSeam
             float minimum = Math.Max(40 / original.Width, 40 / original.Height);
             float maximum = Math.Min(10000 / original.Width, 10000 / original.Height);
             stretch = Clamp(stretch, minimum, maximum);
-            var size = new SizeF(original.Width * stretch, original.Height * stretch);
+            var size = new SizeF(Clamp(original.Width * stretch, 40, 10000), Clamp(original.Height * stretch, 40, 10000));
             return new RectangleF(original.X + (original.Width - size.Width) * anchor.X,
                                   original.Y + (original.Height - size.Height) * anchor.Y, size.Width, size.Height);
         }

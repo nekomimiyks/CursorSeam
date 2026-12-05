@@ -16,9 +16,9 @@ Lade `CursorSeam-…-Setup.exe` aus der [neuesten Version](https://github.com/ne
 2. Wählen Sie **Größe kalibrieren** und ziehen Sie an einer Kante oder Ecke, bis die Größe stimmt. Halten Sie beim Ziehen die Umschalttaste gedrückt, um an einer benachbarten Kante einzurasten.
 3. Klicken Sie auf **Einstellungen speichern** und bewegen Sie den Mauszeiger über eine Bildschirmkante, um das Ergebnis zu prüfen.
 
-## Neu in 1.1.6
+## Neu in 1.1.7
 
-Die Microsoft Store-Version startet nach einem App-Update automatisch neu, wenn sie dafür geschlossen wurde. Lief sie zuvor im Infobereich, kehrt sie dorthin zurück.
+Anordnungen werden beim nächsten Start auch dann wiederhergestellt, wenn Monitore weit auseinanderliegen oder ihre Größe bis zum Grenzwert angepasst wurde. In kleinen Fenstern sind die Einstellungen und die Monitoranordnung besser sichtbar. In der Store-Version bleibt eine pausierte Zeigerkorrektur nach einem Update pausiert.
 
 Unter **Über die App** unten rechts findest du die laufende Version und Links zu den öffentlichen Apps auf GitHub und im Microsoft Store. Kann die Store-App nicht starten, öffnet sich die Liste im Standardbrowser.
 

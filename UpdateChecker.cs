@@ -22,6 +22,8 @@ namespace CursorSeam
         private const string LatestRelease = "https://api.github.com/repos/nekomimiyks/CursorSeam/releases/latest";
         private const string DownloadRoot = "https://github.com/nekomimiyks/CursorSeam/releases/download/";
         private const int MaxInstallerBytes = 32 * 1024 * 1024;
+        private const string CacheDirectory = "CursorSeam-Updates";
+        private const string CachedInstaller = "CursorSeam-Setup.exe";
         private static readonly Version CurrentVersion = typeof(UpdateChecker).Assembly.GetName().Version;
         private readonly HttpClient client = new HttpClient(new HttpClientHandler
         {
@@ -83,9 +85,9 @@ namespace CursorSeam
 
         internal async Task<string> DownloadAsync(UpdateRelease update, CancellationToken token)
         {
-            string directory = Path.Combine(Path.GetTempPath(), "CursorSeam-Update-" + Guid.NewGuid().ToString("N"));
+            string directory = Path.Combine(Path.GetTempPath(), CacheDirectory, Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
-            string path = Path.Combine(directory, update.Installer);
+            string path = Path.Combine(directory, CachedInstaller);
             try
             {
                 using (var response = await GetInstallerAsync(new Uri(DownloadRoot + update.Tag + "/" + update.Installer), token).ConfigureAwait(false))
@@ -173,6 +175,32 @@ namespace CursorSeam
             {
                 File.Delete(path);
                 Directory.Delete(Path.GetDirectoryName(path));
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
+        internal static void CleanInstallerCache(string tempPath)
+        {
+            string root = Path.Combine(tempPath, CacheDirectory);
+            try
+            {
+                if (!Directory.Exists(root) || (File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0) return;
+                foreach (string directory in Directory.GetDirectories(root))
+                {
+                    Guid id;
+                    if (!Guid.TryParseExact(Path.GetFileName(directory), "N", out id)) continue;
+                    try
+                    {
+                        if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0) continue;
+                        string path = Path.Combine(directory, CachedInstaller);
+                        if (!File.Exists(path) || (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0 ||
+                            File.GetLastWriteTimeUtc(path) > DateTime.UtcNow.AddDays(-1)) continue;
+                        DeleteInstaller(path);
+                    }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
+                }
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }

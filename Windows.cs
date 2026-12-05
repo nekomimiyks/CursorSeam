@@ -334,7 +334,7 @@ namespace CursorSeam
                 saved.Remove(entry);
                 float x = (float)entry.Attribute("x"), y = (float)entry.Attribute("y");
                 float w = (float)entry.Attribute("width"), h = (float)entry.Attribute("height");
-                if (!(Math.Abs(x) <= 30000 && Math.Abs(y) <= 30000 && w >= 40 && w <= 10000 && h >= 40 && h <= 10000)) return null;
+                if (!(Math.Abs(x) <= Layout.MaximumPosition && Math.Abs(y) <= Layout.MaximumPosition && w >= 40 && w <= 10000 && h >= 40 && h <= 10000)) return null;
                 display.Area = new RectangleF(x, y, w, h);
                 display.Estimated = (bool?)entry.Attribute("estimated") ?? true;
             }
