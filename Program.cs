@@ -1017,6 +1017,7 @@ namespace CursorSeam
 
         private void SetResizeMode(bool enabled)
         {
+            if (enabled && !view.ResizingEnabled && SameLayout(committed, saved)) savedHistory = history;
             view.SetResizeMode(enabled);
             if (enabled) ShowRulers();
             else CloseRulers();

@@ -251,7 +251,10 @@ namespace CursorSeam
                 var options = from a in placed from b in pending
                               let distanceX = Math.Max(0, Math.Max(a.Pixels.Left - b.Pixels.Right, b.Pixels.Left - a.Pixels.Right))
                               let distanceY = Math.Max(0, Math.Max(a.Pixels.Top - b.Pixels.Bottom, b.Pixels.Top - a.Pixels.Bottom))
-                              orderby distanceX + distanceY, Math.Abs(a.Pixels.Left - b.Pixels.Left) + Math.Abs(a.Pixels.Top - b.Pixels.Top)
+                              let sharesAxis = Math.Max(a.Pixels.Left, b.Pixels.Left) < Math.Min(a.Pixels.Right, b.Pixels.Right)
+                                            || Math.Max(a.Pixels.Top, b.Pixels.Top) < Math.Min(a.Pixels.Bottom, b.Pixels.Bottom)
+                              orderby distanceX + distanceY, sharesAxis descending,
+                                      Math.Abs(a.Pixels.Left - b.Pixels.Left) + Math.Abs(a.Pixels.Top - b.Pixels.Top)
                               select new { A = a, B = b };
                 var nearest = options.First();
                 Rectangle aPx = nearest.A.Pixels, bPx = nearest.B.Pixels;
@@ -290,9 +293,22 @@ namespace CursorSeam
             double t = Math.Min(tx, ty);
             float crossX = (float)(current.X + t * dx);
             float crossY = (float)(current.Y + t * dy);
+            // A diagonal step can exit both edges at once. Test the corner pixel on each edge.
+            if (tx == ty)
+            {
+                crossX = dx > 0 ? px.Right - 1 : px.Left;
+                crossY = dy > 0 ? px.Bottom - 1 : px.Top;
+            }
             float coordinate = vertical ? area.Top + (crossY + 0.5f - px.Top) * area.Height / px.Height
                                         : area.Left + (crossX + 0.5f - px.Left) * area.Width / px.Width;
             Seam seam = SeamAt(source, side, coordinate);
+            if (seam == null && tx == ty)
+            {
+                vertical = false;
+                side = dy > 0 ? Side.Bottom : Side.Top;
+                coordinate = area.Left + (crossX + 0.5f - px.Left) * area.Width / px.Width;
+                seam = SeamAt(source, side, coordinate);
+            }
             if (seam == null)
             {
                 if (!blockAtClosedEdge) return false;
@@ -327,6 +343,9 @@ namespace CursorSeam
             Display nativeTarget = DisplayAt(proposed);
             if (nativeTarget == null) return proposed;
             Rectangle target = nativeTarget.Pixels;
+            // A diagonally adjacent monitor can receive a real corner crossing.
+            if ((target.Left == source.Right || target.Right == source.Left) &&
+                (target.Top == source.Bottom || target.Bottom == source.Top)) return proposed;
             // At an exposed edge, Windows can move the cursor to the nearest corner of the next display.
             if ((target.Left >= source.Right || target.Right <= source.Left) &&
                 (proposed.X == target.Left || proposed.X == target.Right - 1) &&

@@ -16,9 +16,9 @@ Descarga y ejecuta `CursorSeam-…-Setup.exe` desde la [última versión](https:
 2. Pulsa **Calibrar tamaño** y arrastra un borde o una esquina para ajustar el tamaño físico. Mantén pulsada Mayús al arrastrar para alinear los bordes contiguos.
 3. Pulsa **Guardar ajustes** y mueve el puntero de una pantalla a otra para comprobar el resultado.
 
-## Novedades de la versión 1.1.7
+## Novedades de la versión 1.1.8
 
-La disposición se recupera al iniciar incluso si los monitores están muy separados o se ajustan al tamaño límite. Los botones y el diagrama se ven mejor en ventanas pequeñas. La edición de la Store mantiene en pausa la corrección del cursor después de una actualización.
+Con tres o más monitores, la disposición inicial da prioridad a las pantallas que comparten un borde. Se corrigieron los bloqueos del cursor en las esquinas y la pérdida del historial de deshacer al descartar los cambios de calibración.
 
 En **Acerca de la app**, abajo a la derecha, puedes consultar la versión en ejecución y abrir las aplicaciones públicas de GitHub y Microsoft Store. Si Microsoft Store no se puede iniciar, la lista se abre en el navegador predeterminado.
 

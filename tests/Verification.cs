@@ -508,6 +508,21 @@ internal static class Verification
                 Check(view.Selected.Area == initial, "second undo restores the starting layout");
 
                 mode.Invoke(form, new object[] { true });
+                view.Selected.Area = new RectangleF(initial.X + 50, initial.Y, initial.Width, initial.Height);
+                view.RefreshLayout();
+                commit.Invoke(form, null);
+                reset.Invoke(form, null);
+                finish.Invoke(form, new object[] { DialogResult.No });
+                mode.Invoke(form, new object[] { true });
+                view.Selected.Area = new RectangleF(initial.X + 70, initial.Y, initial.Width, initial.Height);
+                view.RefreshLayout();
+                commit.Invoke(form, null);
+                finish.Invoke(form, new object[] { DialogResult.No });
+                revert.Invoke(form, null);
+                Check(view.Selected.Area.X == initial.X + 50, "discard keeps the most recent undo history");
+                revert.Invoke(form, null);
+
+                mode.Invoke(form, new object[] { true });
                 view.Selected.Area = new RectangleF(initial.Location, new SizeF(initial.Width * 1.1f, initial.Height * 1.1f));
                 view.RefreshLayout();
                 commit.Invoke(form, null);
@@ -656,6 +671,13 @@ internal static class Verification
         foreach (int size in new[] { 16, 20, 24, 30, 32, 36, 48, 60, 96 })
         using (Icon icon = AppIcons.Load(size))
             Check(icon.Size == new Size(size, size) && IsSkyIcon(icon), "embedded sky-blue image at " + size + " px");
+        var primary = new Display { Primary = true, Pixels = new Rectangle(0, 0, 1920, 1080), Area = neighbor };
+        var wide = new Display { Pixels = new Rectangle(-3840, 0, 3840, 1080), Area = new RectangleF(0, 0, 1200, 340) };
+        var lower = new Display { Pixels = new Rectangle(-1080, 1080, 1080, 1920), Area = new RectangleF(0, 0, 340, 600) };
+        Layout.Arrange(new[] { primary, wide, lower });
+        Check(wide.Area.Top == primary.Area.Top && lower.Area.Top == wide.Area.Bottom,
+            "arrangement prefers a shared edge over a closer diagonal corner");
+
         var left = new Display {
             Id = "left", Name = "Wide", Number = 1, Pixels = new Rectangle(-1920, -100, 1920, 1080),
             Area = new RectangleF(0, 0, 600, 340)
@@ -671,6 +693,23 @@ internal static class Verification
         Check(layout.Map(target, new Point(-1,target.Y), true, out target) && target == new Point(-1,440), "round trip with negative origin");
         Check(layout.Map(new Point(-1,0), new Point(4,0), true, out target) && target == new Point(-1,0), "closed edge");
         Check(!layout.Map(new Point(-2,440), new Point(-1,440), true, out target), "ordinary movement passes through");
+
+        var cornerSource = new Display { Pixels = new Rectangle(0, 0, 100, 100), Area = new RectangleF(0, 0, 100, 100) };
+        var adjacent = new Display { Pixels = new Rectangle(100, 0, 100, 100), Area = new RectangleF(100, 0, 100, 100) };
+        var cornerLayout = new Layout(new[] { cornerSource, adjacent });
+        Check(cornerLayout.Map(new Point(99, 99), new Point(100, 100), false, out target) && target == new Point(100, 99),
+            "diagonal movement through the last pixel reaches the right display");
+        adjacent.Pixels = new Rectangle(0, 100, 100, 100);
+        adjacent.Area = new RectangleF(0, 100, 100, 100);
+        cornerLayout = new Layout(new[] { cornerSource, adjacent });
+        Check(cornerLayout.Map(new Point(99, 99), new Point(100, 100), false, out target) && target == new Point(99, 100),
+            "diagonal movement can take the open bottom edge");
+        var diagonal = new Display { Pixels = new Rectangle(100, 100, 100, 100), Area = new RectangleF(100, 100, 100, 100) };
+        cornerLayout = new Layout(new[] { cornerSource, adjacent, diagonal });
+        Check(cornerLayout.Map(new Point(99, 99), new Point(100, 100), true, out target) && target == new Point(99, 100),
+            "a third monitor beyond the corner does not mask the open bottom edge");
+        Check(cornerLayout.Map(new Point(98, 99), new Point(100, 100), true, out target) && target == new Point(99, 100),
+            "diagonal motion into a third monitor preserves the first intersection with the bottom edge");
 
         right.Pixels = new Rectangle(0, 0, 1080, 600);
         layout = new Layout(new[] { left, right });

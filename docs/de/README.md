@@ -16,9 +16,9 @@ Lade `CursorSeam-…-Setup.exe` aus der [neuesten Version](https://github.com/ne
 2. Wählen Sie **Größe kalibrieren** und ziehen Sie an einer Kante oder Ecke, bis die Größe stimmt. Halten Sie beim Ziehen die Umschalttaste gedrückt, um an einer benachbarten Kante einzurasten.
 3. Klicken Sie auf **Einstellungen speichern** und bewegen Sie den Mauszeiger über eine Bildschirmkante, um das Ergebnis zu prüfen.
 
-## Neu in 1.1.7
+## Neu in 1.1.8
 
-Anordnungen werden beim nächsten Start auch dann wiederhergestellt, wenn Monitore weit auseinanderliegen oder ihre Größe bis zum Grenzwert angepasst wurde. In kleinen Fenstern sind die Einstellungen und die Monitoranordnung besser sichtbar. In der Store-Version bleibt eine pausierte Zeigerkorrektur nach einem Update pausiert.
+Bei drei oder mehr Monitoren bevorzugt die anfängliche Anordnung Bildschirme mit gemeinsamer Kante. Der Mauszeiger bleibt an Ecken nicht mehr hängen. Nach dem Verwerfen einer Kalibrierung lassen sich vorherige Änderungen wieder rückgängig machen.
 
 Unter **Über die App** unten rechts findest du die laufende Version und Links zu den öffentlichen Apps auf GitHub und im Microsoft Store. Kann die Store-App nicht starten, öffnet sich die Liste im Standardbrowser.
 
