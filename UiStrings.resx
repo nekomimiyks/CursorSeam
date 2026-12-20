@@ -7,6 +7,10 @@
   <data name="WindowTitle"><value>CursorSeam — ディスプレイ配置</value></data>
   <data name="AboutApp"><value>アプリについて</value></data>
   <data name="AppVersion"><value>バージョン: {0}</value></data>
+  <data name="Feedback"><value>フィードバック</value></data>
+  <data name="RateApp"><value>アプリを評価する</value></data>
+  <data name="RequestFeature"><value>機能をリクエストする</value></data>
+  <data name="ReportBug"><value>不具合を報告する</value></data>
   <data name="GithubProfile"><value>GitHubの公開アプリ</value></data>
   <data name="StoreApps"><value>Microsoft Storeの公開アプリ</value></data>
   <data name="CloseAbout"><value>閉じる</value></data>

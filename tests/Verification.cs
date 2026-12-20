@@ -55,7 +55,10 @@ internal static class Verification
         using (Bitmap bitmap = icon.ToBitmap())
         {
             Color center = bitmap.GetPixel(bitmap.Width * 6 / 24, bitmap.Height * 8 / 24);
-            return center.A == 255 && Math.Abs(center.R - 164) <= 3 && Math.Abs(center.G - 224) <= 3 && Math.Abs(center.B - 255) <= 3;
+            int right = bitmap.Width - 1, bottom = bitmap.Height - 1;
+            return bitmap.GetPixel(0, 0).A == 0 && bitmap.GetPixel(right, 0).A == 0 &&
+                bitmap.GetPixel(0, bottom).A == 0 && bitmap.GetPixel(right, bottom).A == 0 &&
+                center.A == 255 && Math.Abs(center.R - 164) <= 3 && Math.Abs(center.G - 224) <= 3 && Math.Abs(center.B - 255) <= 3;
         }
     }
 
@@ -668,9 +671,9 @@ internal static class Verification
         below.X = 292;
         Check(Layout.SnapToNeighbor(below, new[] { neighbor }, 20, true).Right == neighbor.Right, "Shift can also line up the right edge");
         Check(UiText.Get("LayoutHint").Contains("Shift") && UiText.Get("CalibrationHint").Contains("Shift"), "Shift snapping is explained in both modes");
-        foreach (int size in new[] { 16, 20, 24, 30, 32, 36, 48, 60, 96 })
+        foreach (int size in new[] { 16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 96, 128 })
         using (Icon icon = AppIcons.Load(size))
-            Check(icon.Size == new Size(size, size) && IsSkyIcon(icon), "embedded sky-blue image at " + size + " px");
+            Check(icon.Size == new Size(size, size) && IsSkyIcon(icon), "embedded sky-blue image with transparent corners at " + size + " px");
         var primary = new Display { Primary = true, Pixels = new Rectangle(0, 0, 1920, 1080), Area = neighbor };
         var wide = new Display { Pixels = new Rectangle(-3840, 0, 3840, 1080), Area = new RectangleF(0, 0, 1200, 340) };
         var lower = new Display { Pixels = new Rectangle(-1080, 1080, 1080, 1920), Area = new RectangleF(0, 0, 340, 600) };

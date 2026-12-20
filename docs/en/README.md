@@ -16,9 +16,9 @@ Download and run `CursorSeam-…-Setup.exe` from the [latest release](https://gi
 2. Select **Calibrate size**, then drag an edge or corner to match the monitor's physical size. Hold Shift while dragging to snap to a neighboring edge.
 3. Select **Save settings**, then move the pointer across a display boundary to check the result.
 
-## What’s new in 1.1.8
+## What’s new in 1.1.9
 
-With three or more monitors, the initial layout now prioritizes screens that share an edge. Fixed the pointer getting stuck at corners and the loss of undo history when discarding calibration changes.
+Open About to rate the app in Microsoft Store, request a feature or report a bug on GitHub.
 
 **About**, in the lower-right corner, shows the running version and links to the publisher’s GitHub and Microsoft Store apps. If the Store app cannot launch, the Store link opens in the default browser.
 
