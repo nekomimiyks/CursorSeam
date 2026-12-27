@@ -48,7 +48,7 @@
   <data name="DeleteSettingsDone"><value>設定を削除し、初期状態に戻しました。</value></data>
   <data name="DeleteSettingsError"><value>設定を削除できませんでした。</value></data>
   <data name="LayoutHint"><value>緑の線はカーソルが通れる範囲です。Shift を押しながら枠をドラッグすると、隣の画面の上下・左右の辺が揃います。</value></data>
-  <data name="CalibrationHint"><value>縁や角をドラッグして実寸を調整。Shift で隣の辺に吸着し、Esc で調整を終えます。</value></data>
+  <data name="CalibrationHint"><value>定規のオレンジ色の部分で隣の画面に移れます。縁や角をドラッグして実寸を調整。Shift で吸着、Esc で終了。</value></data>
   <data name="DragPaused"><value>マウスを離すと配置を確定します。補正は停止中です。</value></data>
   <data name="DragActive"><value>マウスを離すと新しい配置を補正に反映します。</value></data>
   <data name="Unsaved"><value>未保存の変更があります。</value></data>

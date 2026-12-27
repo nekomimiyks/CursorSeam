@@ -1029,7 +1029,7 @@ namespace CursorSeam
             if (!view.ResizingEnabled || refresh.Enabled || displayChangePending || rulers.Count > 0 || !Visible || WindowState == FormWindowState.Minimized) return;
             foreach (Display display in view.Model.Displays)
             {
-                var ruler = new RulerOverlay(display);
+                var ruler = new RulerOverlay(display, view.Model.Seams);
                 rulers.Add(ruler);
                 ruler.Show(this);
             }
@@ -1037,7 +1037,8 @@ namespace CursorSeam
 
         private void UpdateRulers()
         {
-            for (int i = 0; i < rulers.Count; i++) rulers[i].UpdateDisplay(view.Model.Displays[i]);
+            for (int i = 0; i < rulers.Count; i++)
+                rulers[i].UpdateDisplay(view.Model.Displays[i], view.Model.Seams);
         }
 
         private void CloseRulers()

@@ -442,6 +442,64 @@ internal static class Verification
         Check(RegisteredMouseWindow() == IntPtr.Zero, "disposing the form directly unregisters the mouse");
     }
 
+    private static void CheckConnectedRulers()
+    {
+        var main = new Display { Area = new RectangleF(-400, -100, 400, 300), Pixels = new Rectangle(-800, 0, 800, 600) };
+        var right = new Display { Area = new RectangleF(0, -50, 240, 150), Pixels = new Rectangle(0, 0, 960, 600) };
+        var top = new Display { Area = new RectangleF(-300, -250, 200, 150), Pixels = new Rectangle(-800, -450, 600, 450) };
+        var model = new Layout(new[] { main, right, top });
+        int normal = BoardStyle.RulerAccent.ToArgb(), connected = BoardStyle.RulerSeam.ToArgb();
+        using (var ruler = new RulerOverlay(model.Displays[0], model.Seams))
+        using (var bitmap = new Bitmap(800, 600))
+        using (var g = Graphics.FromImage(bitmap))
+        {
+            int stroke = Math.Max(1, (int)Math.Round(g.DpiX / 96)), inset = stroke + 2;
+            int x = bitmap.Width - 1 - inset;
+            Func<int, int, int> color = (a, b) => bitmap.GetPixel(a, b).ToArgb();
+            ruler.DrawRulers(g, bitmap.Size);
+            Check(normal != connected && color(x, 60) == normal && color(x, 100) == connected &&
+                color(x, 380) == connected && color(x, 400) == normal && color(inset, 200) == normal,
+                "right ruler highlights only the shared height, including its first pixel");
+            Check(color(120, inset) == normal && color(300, inset) == connected &&
+                color(300, bitmap.Height - 1 - inset) == normal && color(660, inset) == normal,
+                "top ruler handles negative monitor coordinates independently of the bottom");
+            Check(color(x - 6 * stroke, 200) == connected && color(x - 6 * stroke, 480) == normal,
+                "major ticks use the corresponding edge color");
+            using (var other = new RulerOverlay(model.Displays[1], model.Seams))
+            using (var otherBitmap = new Bitmap(960, 600))
+            using (var otherGraphics = Graphics.FromImage(otherBitmap))
+            {
+                other.DrawRulers(otherGraphics, otherBitmap.Size);
+                Check(otherBitmap.GetPixel(inset, 520).ToArgb() == connected &&
+                    otherBitmap.GetPixel(959 - inset, 520).ToArgb() == normal,
+                    "the opposite edge uses the neighbor's own physical size and resolution");
+            }
+            right.Area = new RectangleF(0, 50, 240, 150);
+            model = new Layout(new[] { main, right, top });
+            ruler.UpdateDisplay(model.Displays[0], model.Seams);
+            ruler.DrawRulers(g, bitmap.Size);
+            Check(color(x, 140) == normal && color(x, 540) == connected,
+                "moving only the neighboring display updates a stationary ruler");
+            right.Area = new RectangleF(0, -100, 160, 100);
+            var lower = new Display { Area = new RectangleF(0, 100, 160, 100), Pixels = new Rectangle(0, 600, 640, 400) };
+            model = new Layout(new[] { main, right, lower });
+            ruler.UpdateDisplay(model.Displays[0], model.Seams);
+            ruler.DrawRulers(g, bitmap.Size);
+            Check(color(x, 100) == connected && color(x, 300) == normal && color(x, 500) == connected &&
+                color(300, inset) == normal, "separate neighbors leave an unhighlighted gap and stale edges clear");
+            main.Area = new RectangleF(-600, -100, 600, 450);
+            model = new Layout(new[] { main, right });
+            ruler.UpdateDisplay(model.Displays[0], model.Seams);
+            ruler.DrawRulers(g, bitmap.Size);
+            Check(color(x, 100) == connected && color(x, 160) == normal,
+                "resizing a display rescales its shared edge");
+            model = new Layout(new[] { top, main });
+            ruler.UpdateDisplay(model.Displays[0], model.Seams);
+            ruler.DrawRulers(g, top.Pixels.Size);
+            Check(color(300, 449 - inset) == connected, "the upper display highlights its bottom edge");
+        }
+    }
+
     private static void CheckCorrectionControls(string previewPath)
     {
         string testSettings = Path.Combine(Path.GetTempPath(), "CursorSeam-layout-" + Guid.NewGuid() + ".xml");
@@ -788,8 +846,9 @@ internal static class Verification
         Rectangle clip;
         Check(GetClipCursor(out clip) && Rectangle.FromLTRB(clip.X, clip.Y, clip.Width, clip.Height) == desktop.Desktop, "native clip matches virtual desktop");
 
-        foreach (Display display in connected)
-        using (var ruler = new RulerOverlay(display))
+        CheckConnectedRulers();
+        foreach (Display display in desktop.Displays)
+        using (var ruler = new RulerOverlay(display, desktop.Seams))
         {
             IntPtr window = ruler.Handle;
             Rectangle bounds;
@@ -800,11 +859,13 @@ internal static class Verification
                 GetLayeredWindowAttributes(window, out colorKey, out opacity, out flags) && colorKey == 0xff00ff && (flags & 1) == 1,
                 "ruler is transparent and does not take focus on display " + display.Number);
         }
+        using (var ruler = new RulerOverlay(new Display { Pixels = new Rectangle(0, 0, 1000, 560),
+            Area = new RectangleF(0, 0, 300, 168) }, new List<Seam>()))
         using (var bitmap = new Bitmap(1000, 560))
         using (Graphics graphics = Graphics.FromImage(bitmap))
         {
             graphics.Clear(BoardStyle.Surface);
-            RulerOverlay.DrawRulers(graphics, bitmap.Size, new SizeF(300, 168));
+            ruler.DrawRulers(graphics, bitmap.Size);
             int inset = Math.Max(1, (int)Math.Round(graphics.DpiX / 96)) + 2;
             int accent = BoardStyle.RulerAccent.ToArgb();
             Check(bitmap.GetPixel(250, inset).ToArgb() == accent && bitmap.GetPixel(250, bitmap.Height - 1 - inset).ToArgb() == accent &&

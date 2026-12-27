@@ -16,9 +16,11 @@ Lade `CursorSeam-…-Setup.exe` aus der [neuesten Version](https://github.com/ne
 2. Wählen Sie **Größe kalibrieren** und ziehen Sie an einer Kante oder Ecke, bis die Größe stimmt. Halten Sie beim Ziehen die Umschalttaste gedrückt, um an einer benachbarten Kante einzurasten.
 3. Klicken Sie auf **Einstellungen speichern** und bewegen Sie den Mauszeiger über eine Bildschirmkante, um das Ergebnis zu prüfen.
 
-## Neu in 1.1.9
+## Neu in 1.1.10
 
-Unter „Über die App“ können Sie die App im Microsoft Store bewerten und auf GitHub Funktionen vorschlagen oder Fehler melden.
+Beim Kalibrieren zeigen orange Abschnitte auf den Linealen, wo der Mauszeiger zum benachbarten Bildschirm wechseln kann. Beide Lineale passen sich sofort an, wenn Sie einen Bildschirm verschieben oder seine Größe ändern.
+
+![Größenkalibrierung](calibration.png)
 
 Unter **Über die App** unten rechts findest du die laufende Version und Links zu den öffentlichen Apps auf GitHub und im Microsoft Store. Kann die Store-App nicht starten, öffnet sich die Liste im Standardbrowser.
 

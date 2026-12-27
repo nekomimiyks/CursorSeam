@@ -16,9 +16,11 @@ Descarga y ejecuta `CursorSeam-…-Setup.exe` desde la [última versión](https:
 2. Pulsa **Calibrar tamaño** y arrastra un borde o una esquina para ajustar el tamaño físico. Mantén pulsada Mayús al arrastrar para alinear los bordes contiguos.
 3. Pulsa **Guardar ajustes** y mueve el puntero de una pantalla a otra para comprobar el resultado.
 
-## Novedades de la versión 1.1.9
+## Novedades de la versión 1.1.10
 
-Desde «Acerca de la app» puedes calificar la aplicación en Microsoft Store y solicitar funciones o informar de errores en GitHub.
+Durante la calibración, las zonas naranjas de las reglas indican dónde puede pasar el puntero a la pantalla contigua. Ambas reglas se actualizan al mover una pantalla o cambiar su tamaño.
+
+![Calibración del tamaño](calibration.png)
 
 En **Acerca de la app**, abajo a la derecha, puedes consultar la versión en ejecución y abrir las aplicaciones públicas de GitHub y Microsoft Store. Si Microsoft Store no se puede iniciar, la lista se abre en el navegador predeterminado.
 

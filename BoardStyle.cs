@@ -31,6 +31,7 @@ namespace CursorSeam
         internal static Color DisplayFill { get { return Choose(0xE9F2F5, 0x303D39, SystemColors.Window); } }
         internal static Color SelectedDisplayFill { get { return Choose(0xD2EBE4, 0x315348, SystemColors.Window); } }
         internal static readonly Color RulerAccent = Color.FromArgb(103, 226, 195);
+        internal static readonly Color RulerSeam = Color.FromArgb(255, 179, 71);
 
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
