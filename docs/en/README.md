@@ -16,9 +16,9 @@ Download and run `CursorSeam-…-Setup.exe` from the [latest release](https://gi
 2. Select **Calibrate size**, then drag an edge or corner to match the monitor's physical size. Hold Shift while dragging to snap to a neighboring edge.
 3. Select **Save settings**, then move the pointer across a display boundary to check the result.
 
-## What’s new in 1.1.10
+## What’s new in 1.1.11
 
-During calibration, orange sections on the rulers show where the pointer can cross to another screen. Both rulers update as you move or resize a display.
+CursorSeam remembers the position and size of each monitor for every setup and orientation. When you switch ports, it can restore the layout if the serial numbers identify the monitors. Choose Restore backup to recover any of the last 30 automatic backups.
 
 ![Size calibration](calibration.png)
 

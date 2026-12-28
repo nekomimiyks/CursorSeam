@@ -7,6 +7,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using System.Xml.Linq;
 using CursorSeam;
 
 internal static class Verification
@@ -277,11 +278,128 @@ internal static class Verification
         }
         finally
         {
-            File.Delete(layout);
-            File.Delete(legacy);
-            File.Delete(backup);
-            Directory.Delete(directory);
+            Directory.Delete(directory, true);
         }
+    }
+
+    private static void CheckProfiles()
+    {
+        var edid = new byte[128];
+        edid[8] = 17;
+        Check(MonitorIdentity.FromEdid(edid) == null && MonitorIdentity.FromEdid(new byte[40]) == null,
+            "EDID without a serial does not identify a device");
+        edid[57] = 0xff;
+        System.Text.Encoding.ASCII.GetBytes("SERIAL1\n").CopyTo(edid, 59);
+        string key = MonitorIdentity.FromEdid(edid);
+        edid[127]++;
+        Check(key != null && !key.Contains("SERIAL1") && MonitorIdentity.FromEdid(edid) == key,
+            "serial key does not store raw serial or depend on a checksum");
+        edid[65]++;
+        Check(MonitorIdentity.FromEdid(edid) != key, "different serials identify two of the same model");
+        edid[57] = 0;
+        edid[12] = 42;
+        string otherKey = MonitorIdentity.FromEdid(edid);
+        Check(otherKey != null && otherKey != key, "numeric-only EDID serial supported");
+        var a = new Display { Id = "one", SerialKey = key, Pixels = new Rectangle(0, 0, 1920, 1080), Area = new RectangleF(0, -48, 864, 485) };
+        var b = new Display { Id = "two", SerialKey = otherKey, Pixels = new Rectangle(-1920, 0, 1920, 1080), Area = new RectangleF(-508, 70, 508, 286) };
+        var pair = new List<Display> { a, b };
+        var settings = new AppPreferences { Language = "ja", TrayResident = false, CheckUpdates = false };
+        var layout = Preferences.CreateLayout(pair, settings);
+        var moved = new List<Display> { b.Copy(), a.Copy() };
+        moved[0].Id = "three";
+        moved[0].Area = RectangleF.Empty;
+        moved[1].Area = RectangleF.Empty;
+        var match = Preferences.MatchLayout(layout, moved);
+        Check(match[0].Area == b.Area && match[1].Area == a.Area && match[0].Id == "three",
+            "reordered monitors and a port change restore both calibrated areas using current IDs");
+        moved[0].Id = a.Id;
+        moved[1].Id = b.Id;
+        Check(Preferences.MatchLayout(layout, moved)[0].Area == b.Area, "port swap follows hardware, not old port IDs");
+        moved[0].SerialKey = key;
+        Check(Preferences.MatchLayout(layout, moved) == null, "duplicate serial cannot be guessed after a port change");
+        moved[0].SerialKey = otherKey;
+        var replacement = b.Copy();
+        replacement.SerialKey = "replacement";
+        Check(Preferences.MatchLayout(layout, new List<Display> { a, replacement }) == null,
+            "a replacement display on the same port is a new configuration");
+        var unknown = b.Copy();
+        unknown.SerialKey = null;
+        unknown.Id = "new";
+        Check(Preferences.MatchLayout(layout, new List<Display> { a, unknown }) == null,
+            "a changed path without serial does not match by name alone");
+        string directory = Path.Combine(Path.GetTempPath(), "CursorSeam-profiles-" + Guid.NewGuid());
+        string path = Path.Combine(directory, "layout.xml");
+        string backups = Preferences.BackupDirectory(path);
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var legacy = new XElement(layout);
+            legacy.Elements("display").Attributes("serialKey").Remove();
+            legacy.Save(path);
+            var loaded = Preferences.Load(path, pair, true);
+            Check(loaded != pair && XElement.Load(path).Elements("display").All(e => e.Attribute("serialKey") != null),
+                "first successful legacy load learns serial keys");
+            Preferences.Load(path, pair, true);
+            Check(Directory.GetFiles(backups).Length == 1, "unchanged loads do not churn backups");
+            Check(Preferences.Load(path, moved)[0].Area == b.Area, "saved identity survives a changed port after migration");
+            string replacedPath = Path.Combine(directory, "same-port.xml");
+            Preferences.Save(replacedPath, new List<Display> { b }, settings);
+            replacement.Area.X = 250;
+            Preferences.Save(replacedPath, new List<Display> { replacement }, settings);
+            var missingSerial = new List<Display> { b.Copy() };
+            missingSerial[0].SerialKey = null;
+            string intact = File.ReadAllText(replacedPath);
+            Check(Preferences.Load(replacedPath, missingSerial) == missingSerial, "no guessing between profiles on a reused port");
+            try { Preferences.Save(replacedPath, missingSerial, settings); Check(false, "ambiguous update must not replace profiles"); }
+            catch (IOException) { Check(File.ReadAllText(replacedPath) == intact, "missing EDID cannot erase two stored profiles"); }
+            Check(Preferences.Load(replacedPath, new List<Display> { b.Copy() })[0].Area == b.Area &&
+                Preferences.Load(replacedPath, new List<Display> { replacement.Copy() })[0].Area == replacement.Area,
+                "both monitors on a shared port retain their individual calibration");
+            string blocked = Path.Combine(directory, "blocked.xml");
+            Preferences.Save(blocked, pair, settings);
+            File.WriteAllText(Preferences.BackupDirectory(blocked), "blocked");
+            string unchanged = File.ReadAllText(blocked);
+            try { Preferences.Save(blocked, moved, settings); Check(false, "blocked backup must not allow overwrite"); }
+            catch (IOException) { Check(File.ReadAllText(blocked) == unchanged, "backup failure leaves the active file untouched"); }
+            var single = new List<Display> { a.Copy() };
+            single[0].Area = new RectangleF(0, 0, 500, 300);
+            Check(Preferences.Load(path, single, true) == single && Directory.GetFiles(backups).Length == 1,
+                "transient disconnect does not write a default layout");
+            Preferences.Save(path, single, settings);
+            var portrait = single[0].Copy();
+            portrait.Pixels = new Rectangle(0, 0, 1080, 1920);
+            portrait.Area = new RectangleF(2, 2, 300, 500);
+            Preferences.Save(path, new List<Display> { portrait }, settings);
+            Check(Preferences.Load(path, single) != single && Preferences.Load(path, single)[0].Area == single[0].Area &&
+                Preferences.Load(path, moved)[0].Area == b.Area, "one, two and portrait configurations stay independent");
+            var swapped = Preferences.Load(path, moved);
+            swapped[1].Area = new RectangleF(4, 0, 522, 320);
+            Preferences.Save(path, swapped, settings);
+            Check(XElement.Load(path).Elements("profiles").Elements("layout").Count() == 2 &&
+                Preferences.Load(path, pair)[0].Area == swapped[1].Area && Preferences.Load(path, single)[0].Area == single[0].Area,
+                "editing a reconnected pair updates only that profile");
+            Preferences.UpdateAppPreferences(path, new AppPreferences { Language = "en" });
+            var last = Directory.GetFiles(backups).OrderBy(p => p, StringComparer.Ordinal).Last();
+            var prior = SettingsBackup.Read(last, pair);
+            Check(prior.Displays[0].Area == swapped[1].Area && !prior.Preferences.TrayResident &&
+                prior.Preferences.CheckUpdates == false && prior.Preferences.Language == "ja" &&
+                SettingsBackup.Read(last, single).Displays[0].Area == single[0].Area, "automatic snapshot imports the previous preferences and matching profile");
+            string manual = Path.Combine(backups, "auto-manual.cursorseam");
+            new SettingsBackup(pair, settings).Export(manual);
+            for (int i = 0; i < Preferences.BackupLimit; i++)
+            {
+                single[0].Area.X = i + 1;
+                Preferences.Save(path, single, settings);
+            }
+            Preferences.ArchiveSettings(path, Path.ChangeExtension(path, ".settings.xml"));
+            Check(!File.Exists(path) && File.Exists(manual) && Directory.GetFiles(backups).Length == Preferences.BackupLimit + 1 &&
+                SettingsBackup.Read(Directory.GetFiles(backups, "auto-2*").OrderBy(p => p, StringComparer.Ordinal).Last(), single)
+                    .Displays[0].Area == single[0].Area, "reset and backup rotation preserve last settings and manual exports");
+            File.WriteAllText(path, "<broken");
+            try { Preferences.Save(path, pair, settings); Check(false, "bad XML must not be overwritten"); }
+            catch (IOException) { Check(File.ReadAllText(path) == "<broken", "unreadable settings retained intact"); }
+        }
+        finally { Directory.Delete(directory, true); }
     }
 
     private static void CheckStartupRegistration()
@@ -661,7 +779,13 @@ internal static class Verification
                 window.GetMethod("ExitApplication", lookup).Invoke(form, null);
             }
         }
-        finally { File.Delete(testSettings); File.Delete(traySettings); }
+        finally
+        {
+            File.Delete(testSettings);
+            File.Delete(traySettings);
+            string backups = Preferences.BackupDirectory(testSettings);
+            if (Directory.Exists(backups)) Directory.Delete(backups, true);
+        }
     }
 
 #if !STORE_BUILD
@@ -717,6 +841,7 @@ internal static class Verification
         Check(smallWork.Contains(MainWindow.InitialBounds(smallWork)), "startup bounds fit a small display");
         CheckArchive();
         CheckSettingsBackup();
+        CheckProfiles();
 
         var neighbor = new RectangleF(0, 0, 600, 340);
         var toRight = new RectangleF(603, 7, 300, 150);

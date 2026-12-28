@@ -23,8 +23,12 @@ namespace CursorSeam
 
         internal void Export(string path)
         {
-            CursorSeam.Preferences.SaveDocument(path, new XElement(Root, new XAttribute("version", FormatVersion),
-                CursorSeam.Preferences.CreateLayout(Displays, Preferences)));
+            Write(path, CursorSeam.Preferences.CreateLayout(Displays, Preferences));
+        }
+
+        internal static void Write(string path, XElement layout)
+        {
+            CursorSeam.Preferences.SaveDocument(path, new XElement(Root, new XAttribute("version", FormatVersion), layout));
         }
 
         internal static SettingsBackup Read(string path, List<Display> displays)

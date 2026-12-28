@@ -9,7 +9,7 @@ namespace CursorSeam
 
     internal sealed class Display
     {
-        internal string Id, Name;
+        internal string Id, Name, SerialKey;
         internal int Number;
         internal bool Primary, Estimated;
         internal Rectangle Pixels;

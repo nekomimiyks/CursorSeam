@@ -659,7 +659,7 @@ namespace CursorSeam
 
         private void SaveAppPreferences()
         {
-            try { Preferences.UpdateAppPreferences(layoutPath, CurrentPreferences()); }
+            try { Preferences.UpdateAppPreferences(layoutPath, CurrentPreferences(), saved); }
             catch (IOException) { notice = UiText.Get("PreferencesSaveError"); }
             catch (UnauthorizedAccessException) { notice = UiText.Get("PreferencesSaveError"); }
             UpdateControls();
@@ -717,7 +717,7 @@ namespace CursorSeam
             RefreshTrayIcon();
             var detected = Windows.ReadDisplays();
             bool changed = detected.Count != displays.Count ||
-                detected.Any(d => !displays.Any(existing => existing.Id == d.Id && existing.Pixels == d.Pixels));
+                detected.Any(d => !displays.Any(existing => existing.Id == d.Id && existing.SerialKey == d.SerialKey && existing.Pixels == d.Pixels));
             displayChangePending = changed && view.ResizingEnabled;
             if (changed && !view.ResizingEnabled) LoadDisplays(detected);
             ShowRulers();
@@ -728,7 +728,7 @@ namespace CursorSeam
         {
             history = savedHistory = null;
             defaults = CopyDisplays(detected);
-            var current = Preferences.Load(layoutPath, detected);
+            var current = Preferences.Load(layoutPath, detected, true);
             saved = committed = CopyDisplays(current);
             notice = null;
             SetDisplays(current);
@@ -892,6 +892,12 @@ namespace CursorSeam
             string path;
             using (var dialog = new OpenFileDialog { Title = restoreSettings.Text, Filter = BackupFileFilter(), CheckFileExists = true })
             {
+                string directory = Preferences.BackupDirectory(layoutPath);
+                if (Directory.Exists(directory))
+                {
+                    dialog.InitialDirectory = directory;
+                    dialog.CustomPlaces.Add(directory);
+                }
                 if (dialog.ShowDialog(this) != DialogResult.OK) return;
                 path = dialog.FileName;
             }

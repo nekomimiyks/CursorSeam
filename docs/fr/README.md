@@ -16,9 +16,9 @@ Téléchargez puis exécutez `CursorSeam-…-Setup.exe` depuis la [dernière ver
 2. Cliquez sur **Calibrer la taille**, puis faites glisser un bord ou un coin pour ajuster la taille réelle. Maintenez Maj enfoncée pendant le déplacement pour aligner les bords voisins.
 3. Cliquez sur **Enregistrer les réglages**, puis faites passer le pointeur d’un écran à l’autre pour vérifier le résultat.
 
-## Nouveautés de la version 1.1.10
+## Nouveautés de la version 1.1.11
 
-Pendant le calibrage, les zones orange des règles indiquent où le pointeur peut passer d’un écran à l’autre. Les deux règles se mettent à jour dès que vous déplacez ou redimensionnez un écran.
+CursorSeam mémorise la position et les dimensions des écrans pour chaque configuration et orientation. Après un changement de port, il rétablit la disposition si les numéros de série permettent d’identifier les écrans. Vous pouvez restaurer les 30 dernières sauvegardes automatiques créées avant chaque modification.
 
 ![Calibrage de la taille](calibration.png)
 

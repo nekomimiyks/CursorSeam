@@ -37,13 +37,14 @@ namespace CursorSeam
                     if ((device.Flags & 1) != 0) break;
                 string id = string.IsNullOrWhiteSpace(device.Id) || result.Any(d => d.Id == device.Id) ? screen.DeviceName : device.Id;
                 Rectangle px = screen.Bounds;
-                SizeF size = ReadEdidSize(id, px.Width < px.Height);
+                byte[] edid = ReadEdid(id);
+                SizeF size = ReadEdidSize(edid, px.Width < px.Height);
                 bool estimated = size.IsEmpty;
                 if (estimated) size = new SizeF(px.Width * 25.4f / 96, px.Height * 25.4f / 96);
                 int number;
                 if (!int.TryParse(new string(screen.DeviceName.Reverse().TakeWhile(char.IsDigit).Reverse().ToArray()), out number)) number = result.Count + 1;
                 result.Add(new Display {
-                    Id = id, Number = number, Primary = screen.Primary, Pixels = px, Estimated = estimated,
+                    Id = id, SerialKey = MonitorIdentity.FromEdid(edid), Number = number, Primary = screen.Primary, Pixels = px, Estimated = estimated,
                     Area = new RectangleF(PointF.Empty, size), Name = device.Description
                 });
             }
@@ -51,33 +52,40 @@ namespace CursorSeam
             return result;
         }
 
-        private static SizeF ReadEdidSize(string interfacePath, bool portrait)
+        internal static byte[] ReadEdid(string interfacePath)
         {
+            if (string.IsNullOrEmpty(interfacePath) || interfacePath.Length > 256) return null;
             string[] parts = interfacePath.Split('#');
-            if (parts.Length != 4 || !parts[0].EndsWith("DISPLAY", StringComparison.OrdinalIgnoreCase)) return SizeF.Empty;
+            if (parts.Length != 4 || !parts[0].Equals(@"\\?\DISPLAY", StringComparison.OrdinalIgnoreCase) ||
+                parts[1].Length == 0 || parts[2].Length == 0 ||
+                (parts[1] + parts[2]).Any(c => !char.IsLetterOrDigit(c) && c != '&' && c != '_' && c != '-')) return null;
             try
             {
                 string path = @"SYSTEM\CurrentControlSet\Enum\DISPLAY\" + parts[1] + "\\" + parts[2] + @"\Device Parameters";
                 using (RegistryKey key = Registry.LocalMachine.OpenSubKey(path))
                 {
-                    byte[] edid = key == null ? null : key.GetValue("EDID") as byte[];
-                    if (edid == null || edid.Length < 128) return SizeF.Empty;
-                    int width = 0, height = 0;
-                    for (int i = 54; i <= 108; i += 18)
-                    {
-                        if (edid[i] == 0 && edid[i + 1] == 0) continue;
-                        width = edid[i + 12] | ((edid[i + 14] & 0xf0) << 4);
-                        height = edid[i + 13] | ((edid[i + 14] & 0x0f) << 8);
-                        if (width >= 40 && height >= 40) break;
-                    }
-                    if (width < 40 || height < 40) { width = edid[21] * 10; height = edid[22] * 10; }
-                    if (width < 40 || height < 40) return SizeF.Empty;
-                    return (width < height) == portrait ? new SizeF(width, height) : new SizeF(height, width);
+                    return key == null ? null : key.GetValue("EDID") as byte[];
                 }
             }
-            catch (System.Security.SecurityException) { return SizeF.Empty; }
-            catch (UnauthorizedAccessException) { return SizeF.Empty; }
-            catch (IOException) { return SizeF.Empty; }
+            catch (System.Security.SecurityException) { return null; }
+            catch (UnauthorizedAccessException) { return null; }
+            catch (IOException) { return null; }
+        }
+
+        private static SizeF ReadEdidSize(byte[] edid, bool portrait)
+        {
+            if (edid == null || edid.Length < 128) return SizeF.Empty;
+            int width = 0, height = 0;
+            for (int i = 54; i <= 108; i += 18)
+            {
+                if (edid[i] == 0 && edid[i + 1] == 0) continue;
+                width = edid[i + 12] | ((edid[i + 14] & 0xf0) << 4);
+                height = edid[i + 13] | ((edid[i + 14] & 0x0f) << 8);
+                if (width >= 40 && height >= 40) break;
+            }
+            if (width < 40 || height < 40) { width = edid[21] * 10; height = edid[22] * 10; }
+            if (width < 40 || height < 40) return SizeF.Empty;
+            return (width < height) == portrait ? new SizeF(width, height) : new SizeF(height, width);
         }
     }
 
@@ -200,19 +208,46 @@ namespace CursorSeam
         internal bool? CheckUpdates;
     }
 
-    internal static class Preferences
+    internal static partial class Preferences
     {
         internal static string FilePath { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CursorSeam", "layout.xml"); } }
 
         internal static void Save(string path, List<Display> displays, AppPreferences preferences = null)
         {
-            SaveDocument(path, CreateLayout(displays, preferences));
+            var previous = ReadForUpdate(path);
+            var layout = CreateLayout(displays, preferences);
+            if (previous != null)
+            {
+                // Keep the last active layout at the root so older versions can still read it.
+                var others = new XElement("profiles");
+                var matched = FindProfile(previous, displays);
+                foreach (var profile in Profiles(previous))
+                {
+                    if (!profile.Elements("display").Any()) continue;
+                    if (matched == null || matched[0].Parent != profile)
+                        others.Add(new XElement("layout", profile.Elements("display")));
+                    else
+                    {
+                        // A temporarily unavailable EDID must not erase a previously learned key.
+                        int i = 0;
+                        foreach (var entry in layout.Elements("display"))
+                        {
+                            if (entry.Attribute("serialKey") == null)
+                                entry.SetAttributeValue("serialKey", (string)matched[i].Attribute("serialKey"));
+                            i++;
+                        }
+                    }
+                }
+                if (others.HasElements) layout.Add(others);
+            }
+            SaveWithBackup(path, previous, layout);
         }
 
         internal static XElement CreateLayout(List<Display> displays, AppPreferences preferences)
         {
             return new XElement("layout", displays.Select(d => new XElement("display",
-                new XAttribute("id", d.Id), new XAttribute("portrait", d.Pixels.Width < d.Pixels.Height),
+                new XAttribute("id", d.Id), d.SerialKey == null ? null : new XAttribute("serialKey", d.SerialKey),
+                new XAttribute("portrait", d.Pixels.Width < d.Pixels.Height),
                 new XAttribute("x", d.Area.X), new XAttribute("y", d.Area.Y), new XAttribute("width", d.Area.Width),
                 new XAttribute("height", d.Area.Height), new XAttribute("estimated", d.Estimated))),
                 preferences == null ? null : CreateAppSettings(preferences));
@@ -247,21 +282,15 @@ namespace CursorSeam
             SaveDocument(path, CreateAppSettings(new AppPreferences { TrayResident = trayResident, Language = language }));
         }
 
-        internal static void UpdateAppPreferences(string path, AppPreferences preferences)
+        internal static void UpdateAppPreferences(string path, AppPreferences preferences, List<Display> saved = null)
         {
-            var layout = new XElement("layout");
-            if (File.Exists(path))
-            {
-                try
-                {
-                    var saved = XElement.Load(path);
-                    if (saved.Name == "layout") layout = saved;
-                }
-                catch (System.Xml.XmlException) { }
-            }
+            var previous = ReadForUpdate(path);
+            var layout = previous == null ? new XElement("layout") : new XElement(previous);
+            if (!layout.Elements("display").Any() && saved != null)
+                layout.Add(CreateLayout(saved, null).Elements("display"));
             layout.Elements("settings").Remove();
             layout.Add(CreateAppSettings(preferences));
-            SaveDocument(path, layout);
+            SaveWithBackup(path, previous, layout);
         }
 
         private static XElement CreateAppSettings(AppPreferences preferences)
@@ -275,6 +304,15 @@ namespace CursorSeam
             string[] files = new[] { layoutPath, settingsPath }.Where(File.Exists).ToArray();
             if (files.Length == 0) return;
 
+            if (File.Exists(layoutPath))
+            {
+                try
+                {
+                    var layout = XElement.Load(layoutPath);
+                    if (layout.Name == "layout" && layout.Elements("display").Any()) BackUpPrevious(layoutPath, layout);
+                }
+                catch (System.Xml.XmlException) { } // Still archive the raw, damaged file below.
+            }
             string directory = Path.Combine(Path.GetDirectoryName(layoutPath), "backup-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff", System.Globalization.CultureInfo.InvariantCulture));
             Directory.CreateDirectory(directory);
             var moved = new List<string>();
@@ -307,12 +345,18 @@ namespace CursorSeam
             finally { if (File.Exists(pending)) File.Delete(pending); }
         }
 
-        internal static List<Display> Load(string path, List<Display> defaults)
+        internal static List<Display> Load(string path, List<Display> defaults, bool rememberKeys = false)
         {
             if (!File.Exists(path)) return defaults;
             try
             {
-                return MatchLayout(XElement.Load(path), defaults) ?? defaults;
+                var layout = XElement.Load(path);
+                var entries = FindProfile(layout, defaults);
+                if (entries == null) return defaults;
+                var loaded = RestoreAreas(entries, defaults);
+                if (loaded == null) return defaults;
+                if (rememberKeys) RememberKeys(path, layout, entries, loaded);
+                return loaded;
             }
             catch (IOException) { return defaults; }
             catch (UnauthorizedAccessException) { return defaults; }
@@ -324,14 +368,17 @@ namespace CursorSeam
 
         internal static List<Display> MatchLayout(XElement layout, List<Display> defaults)
         {
-            var saved = layout.Elements("display").ToList();
-            if (layout.Name != "layout" || saved.Count != defaults.Count) return null;
+            var entries = FindProfile(layout, defaults);
+            return entries == null ? null : RestoreAreas(entries, defaults);
+        }
+
+        private static List<Display> RestoreAreas(XElement[] entries, List<Display> defaults)
+        {
             var loaded = defaults.Select(d => d.Copy()).ToList();
-            foreach (Display display in loaded)
+            for (int i = 0; i < loaded.Count; i++)
             {
-                XElement entry = saved.FirstOrDefault(d => (string)d.Attribute("id") == display.Id && (bool?)d.Attribute("portrait") == (display.Pixels.Width < display.Pixels.Height));
-                if (entry == null) return null;
-                saved.Remove(entry);
+                Display display = loaded[i];
+                XElement entry = entries[i];
                 float x = (float)entry.Attribute("x"), y = (float)entry.Attribute("y");
                 float w = (float)entry.Attribute("width"), h = (float)entry.Attribute("height");
                 if (!(Math.Abs(x) <= Layout.MaximumPosition && Math.Abs(y) <= Layout.MaximumPosition && w >= 40 && w <= 10000 && h >= 40 && h <= 10000)) return null;

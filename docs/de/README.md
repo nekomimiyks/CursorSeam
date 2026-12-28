@@ -16,9 +16,9 @@ Lade `CursorSeam-…-Setup.exe` aus der [neuesten Version](https://github.com/ne
 2. Wählen Sie **Größe kalibrieren** und ziehen Sie an einer Kante oder Ecke, bis die Größe stimmt. Halten Sie beim Ziehen die Umschalttaste gedrückt, um an einer benachbarten Kante einzurasten.
 3. Klicken Sie auf **Einstellungen speichern** und bewegen Sie den Mauszeiger über eine Bildschirmkante, um das Ergebnis zu prüfen.
 
-## Neu in 1.1.10
+## Neu in 1.1.11
 
-Beim Kalibrieren zeigen orange Abschnitte auf den Linealen, wo der Mauszeiger zum benachbarten Bildschirm wechseln kann. Beide Lineale passen sich sofort an, wenn Sie einen Bildschirm verschieben oder seine Größe ändern.
+CursorSeam speichert Position und Größe für jede Monitorkombination und Ausrichtung. Nach einem Anschlusswechsel wird die Anordnung wiederhergestellt, wenn die Seriennummern die Monitore eindeutig identifizieren. Vor Änderungen wird automatisch eine Sicherung erstellt. Die letzten 30 stehen zur Wiederherstellung bereit.
 
 ![Größenkalibrierung](calibration.png)
 

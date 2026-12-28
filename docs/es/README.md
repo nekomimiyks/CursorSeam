@@ -16,9 +16,9 @@ Descarga y ejecuta `CursorSeam-…-Setup.exe` desde la [última versión](https:
 2. Pulsa **Calibrar tamaño** y arrastra un borde o una esquina para ajustar el tamaño físico. Mantén pulsada Mayús al arrastrar para alinear los bordes contiguos.
 3. Pulsa **Guardar ajustes** y mueve el puntero de una pantalla a otra para comprobar el resultado.
 
-## Novedades de la versión 1.1.10
+## Novedades de la versión 1.1.11
 
-Durante la calibración, las zonas naranjas de las reglas indican dónde puede pasar el puntero a la pantalla contigua. Ambas reglas se actualizan al mover una pantalla o cambiar su tamaño.
+CursorSeam guarda la posición y el tamaño de los monitores para cada combinación y orientación. Si cambias de puerto, recupera la disposición cuando puede identificar los monitores por su número de serie. Puedes restaurar las 30 últimas copias de seguridad automáticas, creadas antes de cada cambio.
 
 ![Calibración del tamaño](calibration.png)
 
