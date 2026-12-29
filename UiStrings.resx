@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="WindowTitle"><value>CursorSeam — ディスプレイ配置</value></data>
+  <data name="WindowTitle"><value>CursorSeam – マルチモニターのカーソル補正</value></data>
   <data name="AboutApp"><value>アプリについて</value></data>
   <data name="AppVersion"><value>バージョン: {0}</value></data>
   <data name="Feedback"><value>フィードバック</value></data>

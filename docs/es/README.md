@@ -1,4 +1,4 @@
-# CursorSeam
+# CursorSeam – Ajuste del cursor entre monitores
 
 [日本語](../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [简体中文](../zh-Hans/README.md) · [繁體中文](../zh-Hant/README.md) · [Deutsch](../de/README.md) · [Français](../fr/README.md) · **Español** · [Português (Brasil)](../pt-BR/README.md)
 
@@ -16,9 +16,9 @@ Descarga y ejecuta `CursorSeam-…-Setup.exe` desde la [última versión](https:
 2. Pulsa **Calibrar tamaño** y arrastra un borde o una esquina para ajustar el tamaño físico. Mantén pulsada Mayús al arrastrar para alinear los bordes contiguos.
 3. Pulsa **Guardar ajustes** y mueve el puntero de una pantalla a otra para comprobar el resultado.
 
-## Novedades de la versión 1.1.11
+## Novedades de la versión 1.1.12
 
-CursorSeam guarda la posición y el tamaño de los monitores para cada combinación y orientación. Si cambias de puerto, recupera la disposición cuando puede identificar los monitores por su número de serie. Puedes restaurar las 30 últimas copias de seguridad automáticas, creadas antes de cada cambio.
+El nombre de la aplicación incluye su función en tu idioma. La versión de GitHub solo crea un acceso directo en el escritorio en la primera instalación.
 
 ![Calibración del tamaño](calibration.png)
 
@@ -32,7 +32,7 @@ Elige **Guardar copia** para guardar un archivo `.cursorseam`. Para restaurar, e
 
 ## Búsqueda automática de actualizaciones
 
-Con **Buscar actualizaciones automáticamente** activado, la versión de GitHub busca nuevas versiones al iniciarse y una vez al día mientras siga abierta. Selecciona **Actualizar** para descargar y verificar el instalador y después iniciarlo. El instalador permite elegir si quieres crear un acceso directo en el escritorio.
+Con **Buscar actualizaciones automáticamente** activado, la versión de GitHub busca nuevas versiones al iniciarse y una vez al día mientras siga abierta. Selecciona **Actualizar** para descargar y verificar el instalador y después iniciarlo. La versión de GitHub solo crea un acceso directo en el escritorio en la primera instalación.
 
 ## Licencia
 

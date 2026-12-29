@@ -1,4 +1,4 @@
-# CursorSeam
+# CursorSeam – Alignement du curseur multi-écran
 
 [日本語](../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [简体中文](../zh-Hans/README.md) · [繁體中文](../zh-Hant/README.md) · [Deutsch](../de/README.md) · **Français** · [Español](../es/README.md) · [Português (Brasil)](../pt-BR/README.md)
 
@@ -16,9 +16,9 @@ Téléchargez puis exécutez `CursorSeam-…-Setup.exe` depuis la [dernière ver
 2. Cliquez sur **Calibrer la taille**, puis faites glisser un bord ou un coin pour ajuster la taille réelle. Maintenez Maj enfoncée pendant le déplacement pour aligner les bords voisins.
 3. Cliquez sur **Enregistrer les réglages**, puis faites passer le pointeur d’un écran à l’autre pour vérifier le résultat.
 
-## Nouveautés de la version 1.1.11
+## Nouveautés de la version 1.1.12
 
-CursorSeam mémorise la position et les dimensions des écrans pour chaque configuration et orientation. Après un changement de port, il rétablit la disposition si les numéros de série permettent d’identifier les écrans. Vous pouvez restaurer les 30 dernières sauvegardes automatiques créées avant chaque modification.
+Le nom de l’application indique sa fonction dans votre langue. La version GitHub crée un raccourci sur le bureau uniquement à la première installation.
 
 ![Calibrage de la taille](calibration.png)
 
@@ -32,7 +32,7 @@ Sélectionnez **Enregistrer la sauvegarde** pour créer un fichier `.cursorseam`
 
 ## Recherche automatique de mises à jour
 
-Lorsque **Rechercher les mises à jour automatiquement** est activé, la version GitHub vérifie les nouvelles versions peu après le démarrage, puis une fois par jour. Sélectionnez **Mettre à jour** pour télécharger et vérifier le programme d’installation, puis le lancer. Le programme d’installation permet de créer un raccourci sur le bureau.
+Lorsque **Rechercher les mises à jour automatiquement** est activé, la version GitHub vérifie les nouvelles versions peu après le démarrage, puis une fois par jour. Sélectionnez **Mettre à jour** pour télécharger et vérifier le programme d’installation, puis le lancer. La version GitHub crée un raccourci sur le bureau uniquement lors de la première installation.
 
 ## Licence
 

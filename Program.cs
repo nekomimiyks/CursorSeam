@@ -40,6 +40,7 @@ namespace CursorSeam
                     bool startPaused = false;
 #if STORE_BUILD
                     startPaused = args.Contains(MainWindow.RestartPausedArgument);
+                    StoreShortcut.Offer(args.Length == 0 && !Directory.Exists(Path.GetDirectoryName(Preferences.FilePath)));
 #endif
                     using (var window = new MainWindow(Preferences.FilePath, startPaused)) RunWindow(window, startInTray);
                 }
@@ -101,6 +102,7 @@ namespace CursorSeam
         private readonly NotifyIcon tray;
         private readonly Icon windowIcon;
         private readonly Font windowFont, headingFont;
+        private readonly Label heading;
         private Icon trayIcon;
         private int trayIconSize;
         private readonly ToolStripMenuItem trayOpen, trayCorrection, trayExit;
@@ -179,9 +181,9 @@ namespace CursorSeam
             chrome.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             for (int row = 0; row < chrome.RowCount; row++)
                 chrome.RowStyles.Add(row == 2 ? new RowStyle(SizeType.Percent, 100) : new RowStyle(SizeType.AutoSize));
-            var heading = MakeLabel();
-            heading.Text = "CursorSeam";
-            heading.Font = headingFont = new Font(Font.Name, 20, FontStyle.Bold);
+            heading = MakeLabel();
+            heading.Text = UiText.Get("WindowTitle");
+            heading.Font = headingFont = new Font(Font.Name, 13, FontStyle.Bold);
             var header = new TableLayoutPanel { ColumnCount = 2, RowCount = 1, AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 9) };
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -310,7 +312,7 @@ namespace CursorSeam
             trayCorrection = (ToolStripMenuItem)menu.Items.Add(UiText.Get("StopCorrection"), null, (sender, e) => ToggleCorrection());
             trayExit = (ToolStripMenuItem)menu.Items.Add(UiText.Get("TrayExit"), null, (sender, e) => ExitApplication());
             trayPreference.Checked = preferences.TrayResident;
-            tray = new NotifyIcon { Text = "CursorSeam", ContextMenuStrip = menu };
+            tray = new NotifyIcon { Text = UiText.Get("WindowTitle"), ContextMenuStrip = menu };
 #if !STORE_BUILD
             updateAvailable.Click += InstallUpdate;
             tray.BalloonTipClicked += (sender, e) => { if (availableUpdate != null) RestoreWindow(); };
@@ -466,7 +468,7 @@ namespace CursorSeam
                     if (tray.Visible && !Visible && update.Version != notifiedVersion)
                     {
                         notifiedVersion = update.Version;
-                        tray.ShowBalloonTip(6000, "CursorSeam", UiText.Format("UpdateFound", UpdateVersionText(update)), ToolTipIcon.Info);
+                        tray.ShowBalloonTip(6000, UiText.Get("WindowTitle"), UiText.Format("UpdateFound", UpdateVersionText(update)), ToolTipIcon.Info);
                     }
                 }
                 finally { updateRequest = null; }
@@ -673,6 +675,8 @@ namespace CursorSeam
         private void ApplyLanguage()
         {
             Text = UiText.Get("WindowTitle");
+            if (tray != null) tray.Text = Text;
+            heading.Text = Text;
             about.Text = UiText.Get("AboutApp");
             identify.Text = UiText.Get("Identify");
             undo.Text = UiText.Get("Undo");

@@ -1,4 +1,4 @@
-# CursorSeam
+# CursorSeam – Cursor auf Monitoren ausrichten
 
 [日本語](../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [简体中文](../zh-Hans/README.md) · [繁體中文](../zh-Hant/README.md) · **Deutsch** · [Français](../fr/README.md) · [Español](../es/README.md) · [Português (Brasil)](../pt-BR/README.md)
 
@@ -16,9 +16,9 @@ Lade `CursorSeam-…-Setup.exe` aus der [neuesten Version](https://github.com/ne
 2. Wählen Sie **Größe kalibrieren** und ziehen Sie an einer Kante oder Ecke, bis die Größe stimmt. Halten Sie beim Ziehen die Umschalttaste gedrückt, um an einer benachbarten Kante einzurasten.
 3. Klicken Sie auf **Einstellungen speichern** und bewegen Sie den Mauszeiger über eine Bildschirmkante, um das Ergebnis zu prüfen.
 
-## Neu in 1.1.11
+## Neu in 1.1.12
 
-CursorSeam speichert Position und Größe für jede Monitorkombination und Ausrichtung. Nach einem Anschlusswechsel wird die Anordnung wiederhergestellt, wenn die Seriennummern die Monitore eindeutig identifizieren. Vor Änderungen wird automatisch eine Sicherung erstellt. Die letzten 30 stehen zur Wiederherstellung bereit.
+Der App-Name beschreibt die Funktion in Ihrer Sprache. Die GitHub-Version erstellt nur bei der Erstinstallation eine Desktopverknüpfung.
 
 ![Größenkalibrierung](calibration.png)
 
@@ -32,7 +32,7 @@ Wähle **Sicherung speichern**, um eine `.cursorseam`-Datei zu speichern. Wähle
 
 ## Automatische Update-Prüfung
 
-Wenn **Automatisch nach Updates suchen** aktiviert ist, prüft die GitHub-Ausgabe kurz nach dem Start und einmal täglich während der Laufzeit auf neue Versionen. Wähle **Aktualisieren**, um das Installationsprogramm herunterzuladen, zu prüfen und zu starten. Bei der Installation kannst du eine Desktop-Verknüpfung anlegen.
+Wenn **Automatisch nach Updates suchen** aktiviert ist, prüft die GitHub-Ausgabe kurz nach dem Start und einmal täglich während der Laufzeit auf neue Versionen. Wähle **Aktualisieren**, um das Installationsprogramm herunterzuladen, zu prüfen und zu starten. Die GitHub-Version erstellt nur bei der Erstinstallation eine Desktopverknüpfung.
 
 ## Lizenz
 

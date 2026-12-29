@@ -1,4 +1,4 @@
-# CursorSeam
+# CursorSeam – Multi-Monitor Cursor Alignment
 
 [日本語](../../README.md) · **English** · [한국어](../ko/README.md) · [简体中文](../zh-Hans/README.md) · [繁體中文](../zh-Hant/README.md) · [Deutsch](../de/README.md) · [Français](../fr/README.md) · [Español](../es/README.md) · [Português (Brasil)](../pt-BR/README.md)
 
@@ -16,9 +16,9 @@ Download and run `CursorSeam-…-Setup.exe` from the [latest release](https://gi
 2. Select **Calibrate size**, then drag an edge or corner to match the monitor's physical size. Hold Shift while dragging to snap to a neighboring edge.
 3. Select **Save settings**, then move the pointer across a display boundary to check the result.
 
-## What’s new in 1.1.11
+## What’s new in 1.1.12
 
-CursorSeam remembers the position and size of each monitor for every setup and orientation. When you switch ports, it can restore the layout if the serial numbers identify the monitors. Choose Restore backup to recover any of the last 30 automatic backups.
+The app name now describes its function in your language. The GitHub installer creates a desktop shortcut only on first install. Updates leave deleted shortcuts removed.
 
 ![Size calibration](calibration.png)
 
@@ -32,7 +32,7 @@ Choose **Save backup** to save a `.cursorseam` file. To restore it, choose **Res
 
 ## Automatic update checks
 
-With **Check for updates automatically** enabled, the GitHub edition checks for new releases shortly after startup and daily while running. Select **Update** to download and verify the installer, then start setup. The installer lets you choose whether to create a desktop shortcut.
+With **Check for updates automatically** enabled, the GitHub edition checks for new releases shortly after startup and daily while running. Select **Update** to download and verify the installer, then start setup. The GitHub installer creates a desktop shortcut only on the first installation.
 
 ## License
 

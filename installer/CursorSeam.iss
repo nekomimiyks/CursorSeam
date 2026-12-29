@@ -1,13 +1,15 @@
 [Setup]
 AppId={{3FCD6D2E-9D3B-4AA2-8BDC-BBE942DEE629}
-AppName=CursorSeam
+AppName={code:ProductTitle}
+VersionInfoProductName=CursorSeam
+VersionInfoDescription=CursorSeam Setup
 AppVersion={#AppVersion}
 AppPublisher=nekomimiyks
 AppPublisherURL=https://github.com/nekomimiyks/CursorSeam
 AppSupportURL=https://github.com/nekomimiyks/CursorSeam/issues
 AppUpdatesURL=https://github.com/nekomimiyks/CursorSeam/releases/latest
 DefaultDirName={localappdata}\Programs\CursorSeam
-DefaultGroupName=CursorSeam
+DefaultGroupName={code:ProductTitle}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -60,13 +62,99 @@ Source: "{#Application}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\CursorSeam"; Filename: "{app}\CursorSeam.exe"
-Name: "{autodesktop}\CursorSeam"; Filename: "{app}\CursorSeam.exe"; Tasks: desktopicon
+Name: "{autodesktop}\{code:ProductTitle}"; Filename: "{app}\CursorSeam.exe"; WorkingDir: "{app}"; Check: ShouldCreateDesktopLink
+Name: "{autoprograms}\{code:ProductTitle}"; Filename: "{app}\CursorSeam.exe"
 
-[Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Code]
+var
+  CreateDesktopLink: Boolean;
+  PreviousTitle: String;
+
+function WindowsUILanguage: Word;
+  external 'GetUserDefaultUILanguage@kernel32.dll stdcall';
+
+function ProductTitle(Param: String): String;
+var
+  Lang: Word;
+begin
+  Lang := WindowsUILanguage;
+  case Lang and $3FF of
+    $11: Result := 'CursorSeam – マルチモニターのカーソル補正';
+    $12: Result := 'CursorSeam – 다중 모니터 커서 보정';
+    $04: if (Lang = $0404) or (Lang = $0C04) or (Lang = $1404) or (Lang = $7C04) then
+           Result := 'CursorSeam – 多螢幕游標校正'
+         else Result := 'CursorSeam – 多显示器光标校准';
+    $07: Result := 'CursorSeam – Cursor auf Monitoren ausrichten';
+    $0C: Result := 'CursorSeam – Alignement du curseur multi-écran';
+    $0A: Result := 'CursorSeam – Ajuste del cursor entre monitores';
+    $16: Result := 'CursorSeam – Ajuste do cursor entre monitores';
+  else Result := 'CursorSeam – Multi-Monitor Cursor Alignment';
+  end;
+end;
+
+function ShouldCreateDesktopLink: Boolean;
+begin
+  Result := CreateDesktopLink;
+end;
+
+function OwnLink(Path: String): Boolean;
+var
+  Shell, Link: Variant;
+begin
+  Result := False;
+  if not FileExists(Path) then Exit;
+  try
+    Shell := CreateOleObject('WScript.Shell');
+    Link := Shell.CreateShortcut(Path);
+    Result := (CompareText(Link.TargetPath, ExpandConstant('{app}\CursorSeam.exe')) = 0) and
+              (Link.Arguments = '');
+  except
+    Log('Could not verify shortcut ' + Path);
+  end;
+end;
+
+procedure RegisterPreviousData(PreviousDataKey: Integer);
+begin
+  SetPreviousData(PreviousDataKey, 'ShortcutTitle', ProductTitle(''));
+end;
+
+procedure CheckInstall;
+begin
+  { Check before [Files] replaces the executable, including on silent upgrades. }
+  PreviousTitle := GetPreviousData('ShortcutTitle', 'CursorSeam');
+  if (ExtractFileName(PreviousTitle) <> PreviousTitle) or
+     (Pos('CursorSeam – ', PreviousTitle) <> 1) then
+    PreviousTitle := 'CursorSeam';
+  CreateDesktopLink :=
+    not RegKeyExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{3FCD6D2E-9D3B-4AA2-8BDC-BBE942DEE629}_is1') and
+    not FileExists(ExpandConstant('{app}\CursorSeam.exe')) and
+    not FileExists(ExpandConstant('{autodesktop}\CursorSeam.lnk')) and
+    not FileExists(ExpandConstant('{autodesktop}\{code:ProductTitle}.lnk'));
+end;
+
+procedure MigrateLinks;
+var
+  OldDesktop, NewDesktop, OldStart: String;
+begin
+  OldDesktop := ExpandConstant('{autodesktop}\') + PreviousTitle + '.lnk';
+  NewDesktop := ExpandConstant('{autodesktop}\{code:ProductTitle}.lnk');
+  OldStart := ExpandConstant('{autoprograms}\') + PreviousTitle + '.lnk';
+  if (PreviousTitle <> ProductTitle('')) and OwnLink(OldStart) and OwnLink(ExpandConstant('{autoprograms}\{code:ProductTitle}.lnk')) then
+    DeleteFile(OldStart);
+  if OwnLink(OldDesktop) and not FileExists(NewDesktop) then
+    RenameFile(OldDesktop, NewDesktop);
+end;
+
+procedure RemoveMigratedLink;
+var
+  Path: String;
+begin
+  Path := ExpandConstant('{autodesktop}\{code:ProductTitle}.lnk');
+  if OwnLink(Path) then DeleteFile(Path);
+end;
+
+
 const
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
   CursorSeamMutex = 'Local\CursorSeam';
@@ -117,6 +205,8 @@ var
   ResultCode: Integer;
   Launch: Boolean;
 begin
+  if CurStep = ssInstall then CheckInstall;
+  if CurStep = ssPostInstall then MigrateLinks;
   if CurStep = ssPostInstall then
   begin
     if RegQueryStringValue(HKCU, RunKey, 'CursorSeam', Command) and
@@ -138,6 +228,7 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Command: String;
 begin
+  if CurUninstallStep = usUninstall then RemoveMigratedLink;
   if (CurUninstallStep = usPostUninstall) and RegQueryStringValue(HKCU, RunKey, 'CursorSeam', Command) then
     if CompareText(Command, InstalledCommand) = 0 then RegDeleteValue(HKCU, RunKey, 'CursorSeam');
 end;

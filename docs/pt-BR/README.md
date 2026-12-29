@@ -1,4 +1,4 @@
-# CursorSeam
+# CursorSeam – Ajuste do cursor entre monitores
 
 [日本語](../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [简体中文](../zh-Hans/README.md) · [繁體中文](../zh-Hant/README.md) · [Deutsch](../de/README.md) · [Français](../fr/README.md) · [Español](../es/README.md) · **Português (Brasil)**
 
@@ -16,9 +16,9 @@ Baixe e execute `CursorSeam-…-Setup.exe` da [versão mais recente](https://git
 2. Clique em **Calibrar tamanho** e arraste uma borda ou um canto para ajustar o tamanho físico. Segure Shift ao arrastar para alinhar bordas vizinhas.
 3. Clique em **Salvar configurações** e mova o ponteiro entre os monitores para conferir o resultado.
 
-## Novidades da versão 1.1.11
+## Novidades da versão 1.1.12
 
-O CursorSeam salva a posição e o tamanho dos monitores para cada combinação e orientação. Ao trocar de porta, ele restaura a disposição se puder identificar os monitores pelo número de série. Você pode restaurar os 30 backups automáticos mais recentes, criados antes de cada alteração.
+O nome do aplicativo indica sua função no seu idioma. A versão do GitHub cria um atalho na área de trabalho apenas na primeira instalação.
 
 ![Calibração do tamanho](calibration.png)
 
@@ -32,7 +32,7 @@ Selecione **Salvar backup** para salvar um arquivo `.cursorseam`. Para restaurar
 
 ## Verificação automática de atualizações
 
-Com **Verificar atualizações automaticamente** ativado, a edição do GitHub procura novas versões logo após iniciar e uma vez por dia enquanto estiver aberta. Selecione **Atualizar** para baixar, verificar e iniciar o instalador. O instalador permite escolher se você quer criar um atalho na área de trabalho.
+Com **Verificar atualizações automaticamente** ativado, a edição do GitHub procura novas versões logo após iniciar e uma vez por dia enquanto estiver aberta. Selecione **Atualizar** para baixar, verificar e iniciar o instalador. A versão do GitHub só cria um atalho na área de trabalho na primeira instalação.
 
 ## Licença
 

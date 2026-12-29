@@ -37,7 +37,7 @@ namespace CursorSeam
 
             var content = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, ColumnCount = 1,
                 Padding = new Padding(24, 22, 21, 20), MinimumSize = new Size(208, 0) };
-            var name = new Label { Text = Application.ProductName, AutoSize = true, Margin = Padding.Empty };
+            var name = new Label { Text = UiText.Get("WindowTitle"), AutoSize = true, Margin = Padding.Empty };
 #if STORE_BUILD
             string version = typeof(AboutDialog).Assembly.GetName().Version.ToString();
 #else
